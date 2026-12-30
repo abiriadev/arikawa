@@ -36,6 +36,56 @@ type User struct {
 	NSFWAllowed option.Bool `json:"nsfw_allowed,omitempty"`
 	Pronouns    string      `json:"pronouns,omitempty"`
 	Bio         string      `json:"bio,omitempty"`
+
+	// AvatarDecoration is the frame the user wears around their avatar,
+	// if any.
+	AvatarDecoration *AvatarDecoration `json:"avatar_decoration_data,omitempty"`
+	// Collectibles are the collectibles the user wears, such as a
+	// nameplate.
+	Collectibles *Collectibles `json:"collectibles,omitempty"`
+	// PrimaryGuild is the server whose tag the user wears, if any.
+	PrimaryGuild *PrimaryGuild `json:"primary_guild,omitempty"`
+	// DisplayNameStyles is how the user's display name is styled, if they
+	// styled it.
+	DisplayNameStyles *DisplayNameStyles `json:"display_name_styles,omitempty"`
+}
+
+// AvatarDecoration is the frame around an avatar. Its picture is at
+// https://cdn.discordapp.com/avatar-decoration-presets/{asset}.png.
+type AvatarDecoration struct {
+	Asset string    `json:"asset"`
+	SKUID Snowflake `json:"sku_id,omitempty"`
+}
+
+// Collectibles are the collectibles a user wears.
+type Collectibles struct {
+	Nameplate *Nameplate `json:"nameplate,omitempty"`
+}
+
+// Nameplate is the background behind a user's name in lists. Its pictures
+// are under https://cdn.discordapp.com/assets/collectibles/{asset}.
+type Nameplate struct {
+	SKUID   Snowflake `json:"sku_id,omitempty"`
+	Asset   string    `json:"asset"`
+	Label   string    `json:"label,omitempty"`
+	Palette string    `json:"palette,omitempty"`
+}
+
+// PrimaryGuild is the server whose tag a user wears beside their name.
+type PrimaryGuild struct {
+	GuildID GuildID `json:"identity_guild_id,omitempty"`
+	// Enabled is nil where the tag was taken away from the user.
+	Enabled *bool  `json:"identity_enabled,omitempty"`
+	Tag     string `json:"tag,omitempty"`
+	Badge   Hash   `json:"badge,omitempty"`
+}
+
+// DisplayNameStyles is the style of a display name: a font, an effect and
+// one or two colors.
+type DisplayNameStyles struct {
+	FontID   int     `json:"font_id"`
+	EffectID int     `json:"effect_id"`
+	Colors   []Color `json:"colors"`
 }
 
 // CreatedAt returns a time object representing when the user was created.

@@ -327,6 +327,16 @@ type Role struct {
 	UnicodeEmoji string `json:"unicode_emoji,omitempty"`
 	// Tags are the RoleTags of this role.
 	Tags RoleTags `json:"tags,omitzero"`
+	// Colors are the colors of the role: one, or those of a gradient.
+	Colors *RoleColors `json:"colors,omitempty"`
+}
+
+// RoleColors are the colors of a role. With a secondary color the name is
+// a gradient of the two; with a tertiary one too it is holographic.
+type RoleColors struct {
+	Primary   Color  `json:"primary_color"`
+	Secondary *Color `json:"secondary_color"`
+	Tertiary  *Color `json:"tertiary_color"`
 }
 
 type RoleTags struct {
@@ -390,6 +400,9 @@ type Member struct {
 	Avatar Hash `json:"avatar,omitempty"`
 	// Banner is this member's guild banner.
 	Banner Hash `json:"banner,omitempty"`
+	// AvatarDecoration is the frame the member wears in this guild, if it
+	// differs from the user's.
+	AvatarDecoration *AvatarDecoration `json:"avatar_decoration_data,omitempty"`
 
 	// Joined specifies when the user joined the guild.
 	Joined Timestamp `json:"joined_at"`
