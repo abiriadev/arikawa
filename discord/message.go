@@ -576,9 +576,27 @@ type Reaction struct {
 	CountDetails ReactionCountDetails `json:"count_details"`
 	// Me specifies whether the current user reacted using this emoji.
 	Me bool `json:"me"`
+	// MeBurst specifies whether the current user super-reacted using this
+	// emoji.
+	MeBurst bool `json:"me_burst"`
 	// Emoji contains emoji information.
 	Emoji Emoji `json:"emoji"`
+	// BurstColors are the colors used for the super reaction, each as a
+	// "#rrggbb" string. It is empty if there are none.
+	BurstColors []string `json:"burst_colors"`
 }
+
+// ReactionType is whether a reaction is a normal or a super reaction.
+//
+// https://discord.com/developers/docs/resources/message#get-reactions-reaction-types
+type ReactionType uint8
+
+const (
+	// NormalReaction is a normal reaction.
+	NormalReaction ReactionType = iota
+	// BurstReaction is a super reaction.
+	BurstReaction
+)
 
 // https://discord.com/developers/docs/resources/channel#reaction-count-details-object
 type ReactionCountDetails struct {

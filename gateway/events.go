@@ -539,6 +539,14 @@ type MessageReactionAddEvent struct {
 
 	GuildID discord.GuildID `json:"guild_id,omitempty"`
 	Member  *discord.Member `json:"member,omitempty"`
+
+	// Burst is true if this is a super reaction.
+	Burst bool `json:"burst"`
+	// BurstColors are the colors used for the super reaction, each as a
+	// "#rrggbb" string.
+	BurstColors []string `json:"burst_colors,omitempty"`
+	// Type is the type of the reaction.
+	Type discord.ReactionType `json:"type"`
 }
 
 // MessageReactionRemoveEvent is a dispatch event.
@@ -550,6 +558,11 @@ type MessageReactionRemoveEvent struct {
 	MessageID discord.MessageID `json:"message_id"`
 	Emoji     discord.Emoji     `json:"emoji"`
 	GuildID   discord.GuildID   `json:"guild_id,omitempty"`
+
+	// Burst is true if this was a super reaction.
+	Burst bool `json:"burst"`
+	// Type is the type of the reaction.
+	Type discord.ReactionType `json:"type"`
 }
 
 // MessageReactionRemoveAllEvent is a dispatch event.

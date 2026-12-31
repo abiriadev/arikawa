@@ -280,49 +280,20 @@ func (s *State) onEvent(iface any) {
 		}
 
 		s.editMessage(ev.ChannelID, ev.MessageID, func(m *discord.Message) bool {
-			if i := findReaction(m.Reactions, ev.Emoji); i > -1 {
-				// Copy the reactions slice so it's not racy.
-				m.Reactions = append([]discord.Reaction(nil), m.Reactions...)
-				m.Reactions[i].Count++
-				m.Reactions[i].Me = m.Reactions[i].Me || me
-			} else {
-				old := m.Reactions
-				m.Reactions = make([]discord.Reaction, 0, len(old)+1)
-				m.Reactions = append(m.Reactions, old...)
-				m.Reactions = append(m.Reactions, discord.Reaction{
-					Count: 1,
-					Me:    me,
-					Emoji: ev.Emoji,
-				})
-			}
+			m.Reactions = addReaction(m.Reactions, ev, me)
 			return true
 		})
 
 	case *gateway.MessageReactionRemoveEvent:
+		var me bool
+		if u, _ := s.Cabinet.Me(); u != nil {
+			me = ev.UserID == u.ID
+		}
+
 		s.editMessage(ev.ChannelID, ev.MessageID, func(m *discord.Message) bool {
-			var i = findReaction(m.Reactions, ev.Emoji)
-			if i < 0 {
-				return false
-			}
-
-			r := &m.Reactions[i]
-			// If the count is 0:
-			if (r.Count - 1) < 1 {
-				old := m.Reactions
-				m.Reactions = make([]discord.Reaction, len(m.Reactions)-1)
-				copy(m.Reactions[0:], old[:i])
-				copy(m.Reactions[i:], old[i+1:])
-			} else {
-				r.Count--
-				if r.Me { // If reaction removal is the user's
-					u, err := s.Cabinet.Me()
-					if err == nil && ev.UserID == u.ID {
-						r.Me = false
-					}
-				}
-			}
-
-			return true
+			var ok bool
+			m.Reactions, ok = removeReaction(m.Reactions, ev, me)
+			return ok
 		})
 
 	case *gateway.MessageReactionRemoveAllEvent:
@@ -469,6 +440,63 @@ func (s *State) editPollVote(
 		m.Poll = &poll
 		return true
 	})
+}
+
+// addReaction returns a copy of rs with the reaction of ev counted into it. me
+// is whether the current user is the one who reacted.
+func addReaction(rs []discord.Reaction, ev *gateway.MessageReactionAddEvent, me bool) []discord.Reaction {
+	// Copy the reactions slice so it's not racy.
+	rs = append(make([]discord.Reaction, 0, len(rs)+1), rs...)
+
+	i := findReaction(rs, ev.Emoji)
+	if i < 0 {
+		i = len(rs)
+		rs = append(rs, discord.Reaction{Emoji: ev.Emoji})
+	}
+
+	r := &rs[i]
+	r.Count++
+	if ev.Burst {
+		r.CountDetails.Burst++
+		r.MeBurst = r.MeBurst || me
+		if len(ev.BurstColors) > 0 {
+			r.BurstColors = ev.BurstColors
+		}
+	} else {
+		r.CountDetails.Normal++
+		r.Me = r.Me || me
+	}
+
+	return rs
+}
+
+// removeReaction returns a copy of rs without the reaction of ev, and false if
+// there was no such reaction. me is whether the current user is the one whose
+// reaction was removed.
+func removeReaction(rs []discord.Reaction, ev *gateway.MessageReactionRemoveEvent, me bool) ([]discord.Reaction, bool) {
+	i := findReaction(rs, ev.Emoji)
+	if i < 0 {
+		return rs, false
+	}
+
+	// Copy the reactions slice so it's not racy.
+	rs = append([]discord.Reaction(nil), rs...)
+
+	r := &rs[i]
+	r.Count--
+	if r.Count < 1 {
+		return append(rs[:i], rs[i+1:]...), true
+	}
+
+	if ev.Burst {
+		r.CountDetails.Burst = max(r.CountDetails.Burst-1, 0)
+		r.MeBurst = r.MeBurst && !me
+	} else {
+		r.CountDetails.Normal = max(r.CountDetails.Normal-1, 0)
+		r.Me = r.Me && !me
+	}
+
+	return rs, true
 }
 
 func findReaction(rs []discord.Reaction, emoji discord.Emoji) int {

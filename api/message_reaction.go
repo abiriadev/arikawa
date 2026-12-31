@@ -48,6 +48,15 @@ func (c *Client) Reactions(
 	return c.ReactionsAfter(channelID, messageID, 0, emoji, limit)
 }
 
+// BurstReactions returns up to limit users, at most 100, that super-reacted
+// with the passed emoji.
+func (c *Client) BurstReactions(
+	channelID discord.ChannelID,
+	messageID discord.MessageID, emoji discord.APIEmoji, limit uint) ([]discord.User, error) {
+
+	return c.reactionsRange(channelID, messageID, 0, 0, emoji, limit, discord.BurstReaction)
+}
+
 // ReactionsBefore returns a list of users that reacted with the passed Emoji.
 // This method automatically paginates until it reaches the passed limit, or,
 // if the limit is set to 0, has fetched all users with an id smaller than
@@ -74,7 +83,7 @@ func (c *Client) ReactionsBefore(
 			limit -= fetch
 		}
 
-		r, err := c.reactionsRange(channelID, messageID, before, 0, emoji, fetch)
+		r, err := c.reactionsRange(channelID, messageID, before, 0, emoji, fetch, discord.NormalReaction)
 		if err != nil {
 			return users, err
 		}
@@ -120,7 +129,7 @@ func (c *Client) ReactionsAfter(
 			limit -= fetch
 		}
 
-		r, err := c.reactionsRange(channelID, messageID, 0, after, emoji, fetch)
+		r, err := c.reactionsRange(channelID, messageID, 0, after, emoji, fetch, discord.NormalReaction)
 		if err != nil {
 			return users, err
 		}
@@ -144,7 +153,8 @@ func (c *Client) ReactionsAfter(
 // optional. A maximum limit of only 100 reactions could be returned.
 func (c *Client) reactionsRange(
 	channelID discord.ChannelID, messageID discord.MessageID,
-	before, after discord.UserID, emoji discord.APIEmoji, limit uint) ([]discord.User, error) {
+	before, after discord.UserID, emoji discord.APIEmoji, limit uint,
+	typ discord.ReactionType) ([]discord.User, error) {
 
 	switch {
 	case limit == 0:
@@ -158,11 +168,14 @@ func (c *Client) reactionsRange(
 		After  discord.UserID `schema:"after,omitempty"`
 
 		Limit uint `schema:"limit"`
+
+		Type discord.ReactionType `schema:"type,omitempty"`
 	}
 
 	param.Before = before
 	param.After = after
 	param.Limit = limit
+	param.Type = typ
 
 	var users []discord.User
 	return users, c.RequestJSON(
