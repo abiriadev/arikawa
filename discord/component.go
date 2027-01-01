@@ -33,7 +33,8 @@ const (
 	ContainerComponentType
 	LabelComponentType
 	FileUploadComponentType
-	_
+	// CheckpointCardComponentType is undocumented: see CheckpointCardComponent.
+	CheckpointCardComponentType
 	RadioGroupComponentType
 	CheckboxGroupComponentType
 	CheckboxComponentType
@@ -76,6 +77,8 @@ func (t ComponentType) String() string {
 		return "Label"
 	case FileUploadComponentType:
 		return "FileUpload"
+	case CheckpointCardComponentType:
+		return "CheckpointCard"
 	case RadioGroupComponentType:
 		return "RadioGroup"
 	case CheckboxGroupComponentType:
@@ -398,6 +401,8 @@ func ParseComponent(b []byte) (Component, error) {
 		c = &LabelComponent{}
 	case FileUploadComponentType:
 		c = &FileUploadComponent{}
+	case CheckpointCardComponentType:
+		c = &CheckpointCardComponent{}
 	case RadioGroupComponentType:
 		c = &RadioGroupComponent{}
 	case CheckboxGroupComponentType:
