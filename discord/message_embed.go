@@ -87,6 +87,10 @@ type Embed struct {
 	Provider  *EmbedProvider  `json:"provider,omitempty"`
 	Author    *EmbedAuthor    `json:"author,omitempty"`
 	Fields    []EmbedField    `json:"fields,omitempty"`
+
+	// Components is what an embed of ComponentsEmbed type is made of, in the
+	// place of everything above but the URL.
+	Components TopLevelComponents `json:"components,omitempty"`
 }
 
 // NewEmbed creates a normal embed with default values.
@@ -182,6 +186,9 @@ const (
 	GIFVEmbed    EmbedType = "gifv"
 	ArticleEmbed EmbedType = "article"
 	LinkEmbed    EmbedType = "link"
+	// ComponentsEmbed is the preview of a link that is laid out with
+	// components.
+	ComponentsEmbed EmbedType = "components"
 	// PollResultEmbed is the embed of a PollResultMessage. Its fields hold the
 	// poll's results, such as poll_question_text and victor_answer_text.
 	//
