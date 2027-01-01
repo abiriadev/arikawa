@@ -63,8 +63,9 @@ type CheckpointGuild struct {
 	Icon Hash    `json:"guild_icon"`
 }
 
-// CheckpointEmoji is the emoji a user sent the most. ID is 0 for one of Unicode,
-// whose Name is the emoji itself.
+// CheckpointEmoji is the emoji a user sent the most. One of Unicode, whose Name
+// is the emoji itself, has a small number for an ID, such as 77, which is not
+// that of a custom emoji.
 type CheckpointEmoji struct {
 	ID   EmojiID `json:"emoji_id"`
 	Name string  `json:"emoji_name"`
