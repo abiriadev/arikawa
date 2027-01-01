@@ -234,6 +234,11 @@ type ThreadListSyncEvent struct {
 	ChannelIDs []discord.ChannelID    `json:"channel_ids,omitempty"`
 	Threads    []discord.Channel      `json:"threads"`
 	Members    []discord.ThreadMember `json:"members"`
+	// MostRecentMessages are the last messages of the synced threads, for
+	// those that have one.
+	//
+	// This field is only sent to user accounts.
+	MostRecentMessages []discord.Message `json:"most_recent_messages,omitempty"`
 }
 
 // ThreadMemberUpdateEvent is a dispatch event. It is sent when the thread
