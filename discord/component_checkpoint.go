@@ -13,8 +13,7 @@ const (
 // CheckpointCardComponent is the card of a user's Checkpoint, Discord's recap
 // of their year, as shared in a message.
 //
-// It is undocumented: only Discord's own clients send it, and only the version
-// of 2026 is described here.
+// It is undocumented: only Discord's own clients send it.
 type CheckpointCardComponent struct {
 	Data CheckpointData `json:"checkpoint_data"`
 }
@@ -22,12 +21,31 @@ type CheckpointCardComponent struct {
 // CheckpointData is what a checkpoint card shows.
 type CheckpointData struct {
 	Version CheckpointVersion `json:"version"`
-	// Palette is the number of the card's colors.
+	// CardID is the number of the picture on a card of 2025.
+	CardID int `json:"card_id"`
+	// Palette is the number of the colors of a card of 2026.
 	Palette int `json:"card_color_palette"`
 	// Character is the figure on the card, or nil for a card without one.
 	Character *CheckpointCharacter `json:"character"`
-	// Stats are the numbers on the card, or nil for a card without them.
+	// Stats are the numbers on the card, or nil for a card without them. One of
+	// 2025, which has them beside its own fields, always has them here.
 	Stats *CheckpointStats `json:"stats"`
+}
+
+// UnmarshalJSON unmarshals the data, and the numbers of a card of 2025 into
+// Stats.
+func (d *CheckpointData) UnmarshalJSON(b []byte) error {
+	type data CheckpointData
+
+	if err := json.Unmarshal(b, (*data)(d)); err != nil {
+		return err
+	}
+	if d.Version != CheckpointVersion2025 {
+		return nil
+	}
+
+	d.Stats = new(CheckpointStats)
+	return json.Unmarshal(b, d.Stats)
 }
 
 // CheckpointCharacter names the parts a figure is made of, each by its number.

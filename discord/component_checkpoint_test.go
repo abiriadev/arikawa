@@ -34,6 +34,21 @@ func TestCheckpointCardComponent(t *testing.T) {
 	}
 }
 
+func TestCheckpointCardComponent2025(t *testing.T) {
+	c, err := ParseComponent([]byte(`{"type":20,"id":1,"checkpoint_data":{"version":0,"card_id":4,"num_messages_sent":12,
+		"power_level":9.5,"top_game":{"application_id":"5","application_name":"Kites","application_image_id":"abc"}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	want := &CheckpointCardComponent{Data: CheckpointData{CardID: 4, Stats: &CheckpointStats{
+		MessagesSent: 12, PowerLevel: 9.5, TopGame: &CheckpointGame{ID: 5, Name: "Kites", Icon: "abc"},
+	}}}
+	if !reflect.DeepEqual(c, want) {
+		t.Errorf("parsed %#v", c)
+	}
+}
+
 func TestCheckpointCardComponentUnreadable(t *testing.T) {
 	for _, stats := range []string{`"new"`, `{"top_emoji":{"emoji_id":[]}}`} {
 		c, err := ParseComponent([]byte(`{"type":20,"checkpoint_data":{"version":1,"stats":` + stats + `}}`))
