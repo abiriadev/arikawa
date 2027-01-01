@@ -63,11 +63,11 @@ type CheckpointGuild struct {
 	Icon Hash    `json:"guild_icon"`
 }
 
-// CheckpointEmoji is the emoji a user sent the most. ID is not that of a custom
-// emoji for one of Unicode, whose Name is the emoji itself.
+// CheckpointEmoji is the emoji a user sent the most. ID is 0 for one of Unicode,
+// whose Name is the emoji itself.
 type CheckpointEmoji struct {
-	ID   string `json:"emoji_id"`
-	Name string `json:"emoji_name"`
+	ID   EmojiID `json:"emoji_id"`
+	Name string  `json:"emoji_name"`
 }
 
 // CheckpointGame is the game a user played the most.
@@ -82,6 +82,22 @@ func (c *CheckpointCardComponent) Type() ComponentType { return CheckpointCardCo
 
 func (c *CheckpointCardComponent) _cmp() {}
 func (c *CheckpointCardComponent) _tlc() {}
+
+// UnmarshalJSON unmarshals the card. Since its format is undocumented and may
+// change, a card that cannot be read is left empty, which spares the message it
+// is in and the others that came with it.
+func (c *CheckpointCardComponent) UnmarshalJSON(b []byte) error {
+	type card CheckpointCardComponent
+
+	var v card
+	if err := json.Unmarshal(b, &v); err != nil {
+		*c = CheckpointCardComponent{}
+		return nil
+	}
+
+	*c = CheckpointCardComponent(v)
+	return nil
+}
 
 // MarshalJSON marshals the card in the format Discord has it.
 func (c *CheckpointCardComponent) MarshalJSON() ([]byte, error) {
