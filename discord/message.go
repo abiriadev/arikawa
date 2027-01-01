@@ -564,7 +564,34 @@ type Attachment struct {
 	// attachments on messages are guaranteed to be available as long as
 	// the message itself exists.
 	Ephemeral bool `json:"ephemeral,omitempty"`
+
+	// DurationSecs is how long the audio of a voice message is, in seconds.
+	DurationSecs float64 `json:"duration_secs,omitempty"`
+	// Waveform is a sampled waveform of the audio of a voice message, a byte
+	// for each sample.
+	Waveform []byte `json:"waveform,omitempty"`
+	// Flags are the flags of the attachment.
+	Flags AttachmentFlags `json:"flags,omitempty"`
 }
+
+// AttachmentFlags are the flags of an attachment.
+//
+// https://discord.com/developers/docs/resources/message#attachment-object-attachment-flags
+type AttachmentFlags uint32
+
+const (
+	// AttachmentIsClip is set for a clip from a stream.
+	AttachmentIsClip AttachmentFlags = 1 << 0
+	// AttachmentIsThumbnail is set for the thumbnail of a thread in a media
+	// channel.
+	AttachmentIsThumbnail AttachmentFlags = 1 << 1
+	// AttachmentIsRemix is set for an attachment that was edited with remix.
+	AttachmentIsRemix AttachmentFlags = 1 << 2
+	// AttachmentIsSpoiler is set for an attachment marked as a spoiler.
+	AttachmentIsSpoiler AttachmentFlags = 1 << 3
+	// AttachmentIsAnimated is set for an animated image.
+	AttachmentIsAnimated AttachmentFlags = 1 << 5
+)
 
 //
 
